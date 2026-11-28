@@ -17,6 +17,7 @@ services:
       retries: 20
 
   backend:
+    image: mra-backend:dev
     build:
       context: .
       dockerfile: backend/Dockerfile
@@ -44,6 +45,29 @@ services:
         condition: service_healthy
     ports:
       - "8080:80"
+
+  # Test runner: same image as backend, source mounted live (no rebuild needed after edits).
+  # Usage: docker compose run --rm tests            (whole suite)
+  #        docker compose run --rm tests pytest tests/test_ingestion.py -q
+  tests:
+    image: mra-backend:dev
+    profiles: ["test"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-mra}:${POSTGRES_PASSWORD:-mra}@db:5432/${POSTGRES_DB:-mra}
+      TEST_DATABASE_URL: ${TEST_DATABASE_URL:-postgresql+psycopg://mra:mra@db:5432/mra_test}
+      JWT_SECRET: test-secret
+    volumes:
+      - ./backend:/app
+      - ./tests:/app/tests
+      - ./sample_data:/app/sample_data
+      - ./scripts:/app/scripts
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["pytest", "-q"]
 
 volumes:
   pgdata:

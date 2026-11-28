@@ -8,7 +8,7 @@ stop:
 	docker compose down
 
 test:
-	docker compose run --rm backend pytest -q
+	docker compose run --rm tests
 
 reset:
 	docker compose down -v

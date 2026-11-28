@@ -13,7 +13,7 @@ jobs:
       - name: Build and start database
         run: docker compose up -d db
       - name: Run test suite inside the backend image
-        run: docker compose run --rm backend pytest -q
+        run: docker compose run --rm tests
 
   frontend-build:
     runs-on: ubuntu-latest
