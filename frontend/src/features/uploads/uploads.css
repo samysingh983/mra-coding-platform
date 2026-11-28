@@ -1,0 +1,36 @@
+/* Upload page: drop zone, result stats, history rows. */
+
+.uploads-dropzone {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 110px;
+  padding: 16px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-weight: 400;
+  font-size: 14px;
+  cursor: pointer;
+  text-align: center;
+}
+.uploads-dropzone:hover,
+.uploads-dropzone.dragging { border-color: var(--primary); background: var(--primary-soft); }
+.uploads-dropzone:focus-within { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+/* Visually hidden but still focusable, so the picker works from the keyboard. */
+.uploads-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+
+.uploads-result { border-top: 1px solid var(--border); padding-top: 12px; }
+.uploads-result h3 { margin: 0; }
+.uploads-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+.uploads-stat { padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); }
+.uploads-stat.warn { background: var(--warning-soft); border-color: #f8d9b5; }
+.uploads-stat-value { font-size: 20px; font-weight: 700; }
+.uploads-warnings { margin: 0; padding-left: 18px; }
+
+.uploads-errors { max-height: 360px; }
+.uploads-history-header { margin-bottom: 0; }
+.uploads-history-row { cursor: pointer; }
+.uploads-error-text { color: var(--danger); }

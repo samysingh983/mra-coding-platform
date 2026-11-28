@@ -185,6 +185,8 @@ class UploadBatch(Base):
     duplicate_rows: Mapped[int] = mapped_column(Integer, default=0)  # exact row already loaded -> skipped
     rejected_rows: Mapped[int] = mapped_column(Integer, default=0)
     error_message: Mapped[str | None] = mapped_column(Text)  # file-level failure (e.g. missing columns)
+    # Things the admin should review even though the load succeeded (re-upload, HCC conflicts, drop-offs...).
+    warnings: Mapped[list[str]] = mapped_column(JSONB, default=list, server_default="[]")
 
     uploader: Mapped[User] = relationship()
     row_errors: Mapped[list[UploadRowError]] = relationship(back_populates="batch")
