@@ -11,3 +11,6 @@ frontend/dist/
 # Machine-specific corporate CA certificates (e.g. Zscaler). Never committed.
 certs/*
 !certs/README.md
+
+# Private interview notes (never committed)
+INTERVIEW_PREP.md

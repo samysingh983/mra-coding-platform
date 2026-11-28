@@ -1,10 +1,18 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useUser, useAuth } from "../auth/AuthContext";
 
 export default function Layout() {
   const user = useUser();
   const { logout } = useAuth();
+  const navigate = useNavigate();
   const isAdmin = user.role === "admin";
+
+  function signOut() {
+    // Explicit sign-out goes to a clean login screen; the next user must not land on this user's
+    // last page and filters. (logout() also clears cached data.)
+    navigate("/login", { replace: true });
+    logout();
+  }
 
   return (
     <div className="app">
@@ -20,7 +28,7 @@ export default function Layout() {
         <span className="who">
           {user.full_name} <span className={`role-badge role-${user.role}`}>{user.role}</span>
         </span>
-        <button className="btn btn-ghost" onClick={logout}>
+        <button className="btn btn-ghost" onClick={signOut}>
           Sign out
         </button>
       </header>

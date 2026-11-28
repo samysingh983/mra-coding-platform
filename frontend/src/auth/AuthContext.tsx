@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { api, tokenStore, UNAUTHORIZED_EVENT } from "../api/client";
 import type { User } from "../types";
@@ -15,10 +16,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const queryClient = useQueryClient();
+
   const logout = useCallback(() => {
     tokenStore.clear();
+    // Drop all cached API data (it contains PHI scoped to this user) so a different user signing in
+    // on the same browser never sees it, not even for a moment while refetching.
+    queryClient.clear();
     setUser(null);
-  }, []);
+  }, [queryClient]);
 
   // Restore session on reload.
   useEffect(() => {
