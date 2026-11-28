@@ -1,0 +1,13 @@
+/* Disposition panel (C3). */
+.disp-panel:focus { outline: none; }
+.disp-status-buttons { display: flex; gap: 6px; flex-wrap: wrap; }
+.disp-status-buttons .btn[aria-pressed="true"] { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+.disp-starters { display: flex; gap: 6px; flex-wrap: wrap; }
+.disp-note textarea { width: 100%; min-height: 90px; }
+.disp-note-meta { display: flex; justify-content: space-between; }
+.disp-note-meta .short { color: var(--warning); }
+.disp-timeline { list-style: none; margin: 0; padding: 0 0 0 12px; border-left: 2px solid var(--border); display: flex; flex-direction: column; gap: 12px; }
+.disp-timeline li { position: relative; }
+.disp-timeline li::before { content: ""; position: absolute; left: -18px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: var(--surface); border: 2px solid var(--primary); }
+.disp-timeline-head { gap: 6px; }
+.disp-timeline-note { margin: 4px 0 2px; white-space: pre-wrap; }
