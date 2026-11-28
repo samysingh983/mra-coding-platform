@@ -1,0 +1,38 @@
+/* Work queue: filter bar on top, member list (left) and member drill-down (right). */
+
+.queue-page { display: flex; flex-direction: column; gap: 12px; }
+
+.queue-filters { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: flex-end; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 12px; }
+.queue-filters select { min-width: 130px; }
+.queue-search input { width: 220px; }
+.queue-toggles { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding-bottom: 6px; }
+
+.queue-split { display: grid; grid-template-columns: minmax(380px, 2fr) 3fr; gap: 16px; align-items: start; }
+@media (max-width: 1100px) { .queue-split { grid-template-columns: 1fr; } }
+
+.queue-list { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.queue-list-header { display: flex; align-items: center; gap: 8px; }
+.queue-list-header .spacer { flex: 1; }
+/* The list scrolls on its own so the drill-down stays in view while browsing. */
+.queue-scroll { max-height: calc(100vh - 230px); }
+.queue-member-name { font-weight: 600; }
+.queue-count { display: inline-block; min-width: 26px; text-align: center; font-weight: 700; color: var(--primary); }
+.queue-count-zero { color: var(--muted); font-weight: 400; }
+.queue-flags { display: flex; flex-wrap: wrap; gap: 4px; }
+.queue-gap { margin-left: 6px; }
+
+.table tr.clickable { cursor: pointer; }
+
+.queue-detail { min-width: 0; }
+.queue-member-header { display: flex; flex-direction: column; gap: 8px; }
+.queue-member-header h2 { margin: 0; }
+.row .spacer { flex: 1; }
+.queue-coverage { padding: 2px 8px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+
+.queue-opp-table td { vertical-align: middle; }
+.queue-opp-muted td { color: var(--muted); opacity: 0.75; }
+.queue-opp-expanded > td { background: #fbfcfe; padding: 12px; }
+.table tr.queue-opp-expanded:hover { background: transparent; }
+.queue-opp-detail { display: flex; flex-direction: column; gap: 14px; }
+.queue-evidence-table { border: 1px solid var(--border); margin-bottom: 6px; }
+.queue-evidence-table th { position: static; }
