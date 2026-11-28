@@ -1,0 +1,26 @@
+/* Admin feature: users & access, providers coverage, access log. */
+
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); }
+.tab { padding: 8px 14px; border: none; border-bottom: 2px solid transparent; background: none; font: inherit; font-weight: 500; color: var(--muted); cursor: pointer; display: inline-flex; gap: 6px; align-items: center; }
+.tab[aria-selected="true"] { color: var(--primary); border-bottom-color: var(--primary); }
+.tab:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+
+.admin-form { max-width: 900px; }
+.admin-form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+
+.provider-checklist { display: flex; flex-wrap: wrap; gap: 12px; }
+.provider-checklist fieldset { border: 1px solid var(--border); border-radius: 6px; padding: 6px 12px 10px; margin: 0; min-width: 200px; display: flex; flex-direction: column; gap: 4px; }
+.provider-checklist legend { padding: 0 4px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: var(--primary-soft); color: var(--primary); white-space: nowrap; }
+.chip-inactive { background: var(--surface-2); color: var(--muted); text-decoration: line-through; }
+
+.row-actions { display: flex; flex-wrap: wrap; gap: 4px; }
+.user-inactive td { color: var(--muted); }
+.editor-row td { background: var(--surface-2); }
+.row-editor { max-width: 900px; }
+
+.table .num { text-align: right; }
+.nowrap { white-space: nowrap; }
+.access-log .log-details { max-width: 420px; word-break: break-word; color: var(--muted); }
