@@ -36,7 +36,9 @@ code, .mono { font-family: var(--mono); font-size: 13px; }
 /* Layout */
 .app { display: flex; flex-direction: column; min-height: 100%; }
 .topbar { display: flex; align-items: center; gap: 16px; padding: 0 20px; height: 52px; background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 10; }
-.topbar .brand { font-weight: 700; }
+.brand { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+.brand-logo { width: 24px; height: 24px; flex: none; }
+.brand-logo-lg { width: 32px; height: 32px; }
 .topbar nav { display: flex; gap: 4px; }
 .topbar nav a { padding: 6px 10px; border-radius: 6px; color: var(--muted); text-decoration: none; font-weight: 500; }
 .topbar nav a.active { background: var(--primary-soft); color: var(--primary); }

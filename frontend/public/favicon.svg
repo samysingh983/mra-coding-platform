@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>MRA Coding Platform</title>
+  <!-- Healthcare mark: medical cross with a pulse line, on the app's primary blue. -->
+  <rect width="64" height="64" rx="14" fill="#2f5fd0"/>
+  <path d="M25 10h14v15h15v14H39v15H25V39H10V25h15z" fill="#ffffff"/>
+  <path d="M12 32h11l4-8 6 16 4-8h15" fill="none" stroke="#2f5fd0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

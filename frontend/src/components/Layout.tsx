@@ -17,7 +17,10 @@ export default function Layout() {
   return (
     <div className="app">
       <header className="topbar">
-        <span className="brand">MRA Coding Platform</span>
+        <span className="brand">
+          <img src="/favicon.svg" alt="" className="brand-logo" />
+          MRA Coding Platform
+        </span>
         <nav>
           <NavLink to="/queue">Work Queue</NavLink>
           {isAdmin && <NavLink to="/uploads">Uploads</NavLink>}

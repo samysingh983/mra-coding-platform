@@ -32,7 +32,10 @@ export default function LoginPage() {
   return (
     <div className="login-wrap">
       <form className="card login-card" onSubmit={onSubmit}>
-        <h1>MRA Coding Platform</h1>
+        <h1 className="brand">
+          <img src="/favicon.svg" alt="" className="brand-logo brand-logo-lg" />
+          MRA Coding Platform
+        </h1>
         <p className="muted">Sign in to your work queue</p>
         <label>
           Email
