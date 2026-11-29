@@ -8,3 +8,8 @@ frontend/dist/
 *.log
 .DS_Store
 .claude/
+# Machine-specific corporate CA certificates (e.g. Zscaler). Never committed.
+certs/*
+!certs/README.md
+# Private notes (never committed)
+INTERVIEW_PREP.md

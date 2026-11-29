@@ -1,11 +1,26 @@
+# Weekly dependency updates. Minor/patch bumps arrive as ONE grouped PR per ecosystem (CI must pass).
+# Major versions are ignored here: they need a deliberate migration (e.g. Vite 5 -> 8, React 18 -> 19),
+# planned and tested on a branch rather than merged from a bot PR.
 version: 2
 updates:
-  - package-ecosystem: pip
-    directory: /backend
-    schedule: { interval: weekly }
   - package-ecosystem: npm
     directory: /frontend
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      frontend-minor-and-patch:
+        update-types: ["minor", "patch"]
+  - package-ecosystem: pip
+    directory: /backend
+    schedule: { interval: weekly }
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    groups:
+      backend-minor-and-patch:
+        update-types: ["minor", "patch"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: weekly }
