@@ -128,7 +128,7 @@ CI (GitHub Actions) runs the test suite and the frontend type-check/build on eve
 
 ## 5. AI tool usage
 
-I used **Claude Code** (Claude Opus 5.5) as my main coding tool, and it wrote most of the code. My part was making the
+I used **Claude Code** as my main coding tool, and it help to make code. My part was making the
 decisions, keeping the work inside the brief, and checking what came out.
 
 **What I decided and directed**
