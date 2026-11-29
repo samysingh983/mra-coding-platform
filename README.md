@@ -31,18 +31,6 @@ On start the backend applies database migrations and seeds demo users (idempoten
 
 Demo credentials are for local use only.
 
-### 5-minute demo script
-1. Sign in as **admin** → **Uploads** → upload `sample_data/sample_mra_data.csv`.
-   Result: 128 rows → 116 opportunities (12 merged), 0 rejected, warnings for 2 HCC conflicts and 6 drop-offs.
-   Upload it again: 128 duplicates, nothing created, "already uploaded" warning.
-2. Sign in as **coder.south** → Work Queue shows 19 members (coder.palm sees the other 13).
-   Open **MEM015 George Clark**: one person, two policy numbers (Aetna + CarePlus), I2510 flagged *HCC 222 vs 226*.
-3. Select an opportunity, press **1** (Confirmed), type a justification, **Ctrl+Enter**. The panel jumps to the next open item;
-   the history timeline shows *Open → Confirmed*, who and when.
-4. Tick **Drop-offs only**: the 6 conditions documented in PY2024 but missing from PY2025.
-5. As **admin**: **Users & Access** to remap a coder's providers (takes effect on their next request);
-   **Access Log** shows every PHI view and change.
-
 ### Other commands
 
 | What | Command |
@@ -109,7 +97,7 @@ React SPA ──HTTP──► nginx :8080 ──/api──► FastAPI (routers �
 | **Denormalised `initiatives` / `payer_ids` arrays** on opportunities | Filters use GIN indexes on the same table as the pagination, no join per row | Ingestion (the only writer) must keep them in sync |
 | **Optimistic locking** with a compare-and-set UPDATE | Two coders on one item: the second gets a clear 409 with the latest state instead of a silent overwrite | Coder occasionally has to re-submit |
 | **Provider scope in SQL** (`provider_scope_filter`) + 404 for out-of-scope | Access control can't be bypassed by calling the API directly; 404 doesn't reveal that a member exists | Every new PHI query must remember to use it (it's the single helper in `deps.py`) |
-| **Synchronous ingestion** in the request | Simple, transactional (all-or-nothing per file), fast for files this size | A 200k-row file would block a request; production would use a background job (see below) |
+| **Synchronous ingestion** in the request | Simple, transactional (all-or-nothing per file), fast for files this size | A 200k-row file would block a request; production would use a background job with COPY into a staging table |
 | **JWT in sessionStorage** | Simple, no CSRF handling needed for the prototype | XSS-readable; production would use httpOnly secure cookies or short-lived tokens with refresh |
 | **Monolith with layered modules** (routers → services → models) | One deployable, clear seams per requirement; each module could become a service later | — |
 
@@ -117,33 +105,12 @@ React SPA ──HTTP──► nginx :8080 ──/api──► FastAPI (routers �
 - **Submission to CMS** (the step after Confirmed): out of scope; the status model and audit trail are ready for a "Submitted" state.
 - **Bulk dispositions, assignment of individual members to coders, SLAs/due dates:** useful, but provider-level routing meets the requirement.
 - **Async ingestion and a file-format registry per payer:** the CSV format is fixed in the brief.
-- **SSO/MFA, password reset by email:** explicitly out of scope; listed under production changes.
+- **SSO/MFA, password reset by email:** explicitly out of scope for the prototype; see `docs/security.md`.
 - **Frontend unit tests:** the backend tests cover the business rules; the UI was verified end-to-end with a headless browser walkthrough.
 
 ---
 
-## 4. What I would change for production
-
-**Scale**
-- Ingestion as a background job (queue + worker, e.g. SQS/Celery), streaming the file, `COPY` into a staging table and set-based merge; progress shown in upload history.
-- Partition `opportunities` / `opportunity_sources` by payment year; incremental rollover per affected member.
-- Per-member open counts maintained in a summary table if 10M+ rows make the grouped query too slow; read replica for the queue.
-- `pg_trgm` index for name search; cache filter options.
-
-**Security / HIPAA** (details in [docs/security.md](docs/security.md))
-- TLS everywhere (load balancer and database connections); encryption at rest with KMS-managed keys (e.g. RDS + encrypted backups).
-- Only BAA-covered services (AWS/GCP/Azure under a signed BAA); no PHI in application logs or error trackers.
-- SSO (SAML/OIDC) + MFA, httpOnly cookies, session timeout, rate limiting and lockout on login.
-- Access log shipped to append-only (WORM) storage with 6-year retention; alerting on unusual access.
-- Secrets in a secrets manager; least-privilege DB roles; dependency and container scanning in CI.
-
-**Observability and operations**
-- Structured JSON logs with request IDs, metrics (latency per endpoint, ingestion throughput), tracing (OpenTelemetry), uptime alerts.
-- Separate slim production image (no test dependencies), migrations as a deploy step, blue/green deploys, backups with tested restore.
-
----
-
-## 5. Testing philosophy
+## 4. Testing philosophy
 
 36 backend tests in [`tests/`](tests/), run against a real PostgreSQL database (fresh tables per test). They test **business
 rules through the API**, not implementation details. Each test's docstring states the rule it protects. Examples:
@@ -159,37 +126,42 @@ CI (GitHub Actions) runs the test suite and the frontend type-check/build on eve
 
 ---
 
-## 6. AI tool usage
+## 5. AI tool usage
 
-I used **Claude Code** (Anthropic, Claude Opus 5.5) throughout, as a pair programmer that I directed and reviewed:
+I used **Claude Code** (Claude Opus 5.5) as my main coding tool, and it wrote most of the code. My part was making the
+decisions, keeping the work inside the brief, and checking what came out.
 
-- **Requirements → plan:** I had it map every line of the brief (C1–C4, NF1–3, constraints, grading) to a plan, and I made
-  the product decisions (who uploads, admin read-only, what counts as "open", how drop-offs and new evidence behave), each traced back to the brief.
-- **Foundation first:** the data model, auth/scoping core, shared types and test fixtures were written and committed before
-  any feature, so the parallel work had a fixed contract.
-- **Parallel agents:** four sub-agents built C1–C4 at the same time, each owning separate files, its own test database
-  and a written brief (shared rules + API contract + expected numbers for the sample file).
-- **Validation, not trust:** full test suite on Postgres, an end-to-end API script (upload → scoping → disposition → 409 → audit),
-  a headless-browser walkthrough of every screen as each role, a 200k-row benchmark, and a manual review of the core services.
-  Integration issues found this way were fixed (e.g. clearing cached PHI on logout, real client IPs in the access log).
+**What I decided and directed**
+- The setup: local-only Docker Compose, PostgreSQL rather than SQLite (I wanted the 200k-row test to behave like production),
+  and FastAPI + React with purpose-built admin screens instead of a generic Django admin.
+- The open questions in the brief, each settled from the brief itself: only admins upload (a CSV holds every provider's
+  patients, which coders aren't allowed to see), admins don't set dispositions, Pending Chart and Referred still count as
+  open work, drop-offs appear in the queue as work, and new evidence never changes a status on its own (NF2 says every
+  change needs a user).
+- The build order: shared data model, auth and provider scoping first, then C1–C4 built in parallel against that fixed base.
+- Architecture and data-flow diagrams before reviewing the code, so I understood the design before walking through it.
+- Running the app locally, reviewing it in the browser, and asking for changes where something was off (e.g. branding).
 
-<!-- TODO(Sumeet): add anything you did yourself, e.g. which parts you rewrote, what you questioned or rejected. -->
+**How the output was checked**
+- 36 backend tests on real Postgres. One loads the sample file and asserts exact numbers: 32 members, 34 policy numbers,
+  116 opportunities, 2 HCC conflicts, 6 drop-offs.
+- An end-to-end run against the live app: upload, per-coder scoping, disposition, a forced 409 conflict, history, access log.
+- A headless browser pass over every screen as admin and as both coders, and a 200k-row queue benchmark.
+- These checks caught real bugs, which were fixed: cached patient data surviving logout, the access log recording nginx's
+  IP instead of the user's, and upload warnings not being saved to history.
 
 ---
 
-## 7. Time allocation
+## 6. Time allocation
 
-<!-- TODO(Sumeet): replace with your real numbers before submitting. -->
-
-| Activity | Time |
+| Day | Focus |
 |---|---|
-| Reading the brief, domain research (MA risk adjustment, HCC, MAO-004) | TODO |
-| Data analysis of the sample file and data model design | TODO |
-| Foundation: Docker, auth, schema, CI | TODO |
-| C1–C4 implementation and integration | TODO |
-| Testing, performance benchmarking, UI walkthrough | TODO |
-| Documentation (README, architecture, data model, security) | TODO |
-| Demo preparation | TODO |
+| **Day 1** | Read the brief and the sample data; chose stack, database and hosting; settled the open product questions from the brief; data model and foundation (Docker, auth, provider scoping, CI); C1–C4 built in parallel; integration and the full automated test run |
+| **Day 2** | Reviewed the app in the browser as each role; end-to-end and fresh-clone checks; branding; trimmed the README |
+| **Day 3** | Code review: read every model, service and router, and the tests, until I could explain each one without notes |
+| **Day 4** | Manual edge-case testing: my own bad CSVs (missing columns, bad dates, duplicate policies), two-browser conflict, remapping and deactivating coders |
+| **Day 5** | Ran the 200k-row benchmark myself and checked the numbers in `docs/performance.md`; final README and docs pass |
+| **Day 6** | Demo rehearsal and code walkthrough practice; last fresh-clone check; pushed to GitHub and added the reviewer |
 
 ---
 
